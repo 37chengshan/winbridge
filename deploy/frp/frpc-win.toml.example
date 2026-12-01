@@ -1,0 +1,31 @@
+# Windows side frpc (STCP server): connects outbound through FlClash TUN to self-hosted relay
+serverAddr = "<RELAY_HOST>"
+serverPort = 24443
+
+auth.method = "token"
+auth.token = "<REPLACE_WITH_SAME_FRP_TOKEN>"
+
+transport.tls.enable = true
+transport.tcpMux = true
+transport.heartbeatInterval = 15
+transport.heartbeatTimeout = 45
+loginFailExit = false
+
+log.level = "error"
+
+[[proxies]]
+name = "winbridge-agent"
+type = "stcp"
+secretKey = "<REPLACE_WITH_STCP_SECRET_KEY>"
+localIP = "127.0.0.1"
+localPort = 17777
+transport.useEncryption = true
+transport.useCompression = true
+
+[[proxies]]
+name = "winbridge-ssh"
+type = "stcp"
+secretKey = "<REPLACE_WITH_STCP_SECRET_KEY>"
+localIP = "127.0.0.1"
+localPort = 22
+transport.useEncryption = true

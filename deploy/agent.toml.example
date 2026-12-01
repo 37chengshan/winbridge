@@ -1,0 +1,36 @@
+# Windows Agent configuration for WinBridge
+# Copy to %APPDATA%\winbridge\agent.toml
+
+# Primary loopback bind address (winbridge-agent strictly requires 127.0.0.1 or [::1])
+bind_addr = "127.0.0.1:17777"
+
+# Optional RFC1918 private LAN bind address for ~2ms direct access on the same LAN.
+# Strictly refuses public IPs and 0.0.0.0.
+# lan_bind_addr = "192.168.1.100:17777"
+
+# Shared Bearer token (>= 16 chars; must match ~/.config/winbridge/config.toml on Mac)
+# Generate with: openssl rand -hex 32
+auth_token = "<REPLACE_WITH_64_HEX_TOKEN>"
+
+# Logical alias returned by /v1/health
+node_alias = "win-gpu"
+
+# Authorized Windows filesystem roots (C:\ and sensitive system paths are denied by default)
+allowed_roots = ["D:\\", "F:\\"]
+
+# Default WSL2 distribution name (`wsl -l -q`)
+wsl_default_distro = "Ubuntu-22.04"
+
+# Optional Android emulator & SDK paths
+# android_sdk_path = "C:\\Users\\<USER>\\AppData\\Local\\Android\\Sdk"
+# android_user_home = "C:\\Users\\<USER>\\.android"
+# mumu_manager_path = "C:\\Program Files\\Netease\\MuMuPlayerGlobal-12.0\\shell\\MuMuManager.exe"
+
+# APK cache directory for SHA256 deduplication during `winbridge emu install`
+apk_cache_dir = "F:\\dev\\.winbridge-cache\\apks"
+
+# Allowed loopback TCP ports/ranges for `winbridge port forward` / `emu attach`
+allowed_tunnel_ports = ["5037", "5554-5585", "16384-16500", "3000-9999"]
+
+# Explicitly denied loopback ports (always take precedence)
+denied_tunnel_ports = [22, 135, 139, 445, 3389, 5985, 5986, 7890, 9090, 17777]

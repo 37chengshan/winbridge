@@ -1,0 +1,6 @@
+# Mac FlClash 增量覆写片段（不改变现有订阅与代理分流，只将自用中继节点放行直连避免套娃）
+# 用法：在 FlClash -> 覆写/规则追加 (prepend-rules) 中加入以下规则（将 <RELAY_IP_OR_DOMAIN> 替换为你的中继地址）：
+prepend-rules:
+  - IP-CIDR,<RELAY_IP>/32,DIRECT,no-resolve
+  # 如果绑定了专属域名，建议改用域名规则更隐蔽：
+  # - DOMAIN,<RELAY_DOMAIN>,DIRECT

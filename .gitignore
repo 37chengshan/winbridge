@@ -1,0 +1,12 @@
+/target
+**/*.rs.bk
+.DS_Store
+*.log
+*.env
+*.key
+*.pem
+config.local.toml
+agent.local.toml
+frps.toml
+frpc*.toml
+secrets/

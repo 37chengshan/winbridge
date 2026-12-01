@@ -1,0 +1,40 @@
+# Mac / Client configuration for WinBridge
+# Copy to ~/.config/winbridge/config.toml and run: chmod 600 ~/.config/winbridge/config.toml
+
+# Default fallback endpoint (e.g. local frpc STCP visitor)
+endpoint = "http://127.0.0.1:17777"
+
+# Optional multi-path endpoints for automatic lowest-latency selection & failover.
+# Example: try direct RFC1918 LAN first (~2ms), then fall back to STCP relay tunnel.
+# endpoints = [
+#   "http://192.168.1.100:17777",
+#   "http://127.0.0.1:17777",
+# ]
+
+# Shared Bearer token (>= 16 chars; must match agent.toml on Windows)
+# Generate with: openssl rand -hex 32
+auth_token = "<REPLACE_WITH_64_HEX_TOKEN>"
+
+# Logical alias shown in outputs instead of real hostnames/IPs
+target_alias = "win-gpu"
+
+# Local Mac port for `winbridge emu attach` ADB bridging
+default_adb_local_port = 15555
+
+# Optional custom modules directory (default: ~/.config/winbridge/modules)
+# modules_dir = "~/.config/winbridge/modules"
+
+[privacy]
+redact_ips = true
+redact_macs = true
+redact_secrets = true
+block_host_probes = true
+
+# Optional exact-string redaction aliases (e.g. your Windows hostname, username, or relay domain)
+# [[privacy.aliases]]
+# secret = "MY-DESKTOP-NAME"
+# alias = "win-gpu"
+#
+# [[privacy.aliases]]
+# secret = "my-win-username"
+# alias = "win-user"

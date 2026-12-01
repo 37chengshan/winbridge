@@ -1,0 +1,30 @@
+# Mac side frpc (STCP visitor): binds loopback 127.0.0.1 only
+serverAddr = "<RELAY_HOST>"
+serverPort = 24443
+
+auth.method = "token"
+auth.token = "<REPLACE_WITH_SAME_FRP_TOKEN>"
+
+transport.tls.enable = true
+transport.tcpMux = true
+transport.heartbeatInterval = 15
+transport.heartbeatTimeout = 45
+loginFailExit = false
+
+log.level = "error"
+
+[[visitors]]
+name = "winbridge-agent-visitor"
+type = "stcp"
+serverName = "winbridge-agent"
+secretKey = "<REPLACE_WITH_STCP_SECRET_KEY>"
+bindAddr = "127.0.0.1"
+bindPort = 17777
+
+[[visitors]]
+name = "winbridge-ssh-visitor"
+type = "stcp"
+serverName = "winbridge-ssh"
+secretKey = "<REPLACE_WITH_STCP_SECRET_KEY>"
+bindAddr = "127.0.0.1"
+bindPort = 2223

@@ -1,0 +1,14 @@
+# frp v0.72+ server template for self-hosted relay (zero public service ports, STCP-only, minimal logging)
+bindAddr = "0.0.0.0"
+bindPort = 24443
+
+auth.method = "token"
+auth.token = "<REPLACE_WITH_32_BYTE_RANDOM_TOKEN>"
+
+transport.tls.force = true
+transport.tcpMux = true
+transport.tcpMuxKeepaliveInterval = 20
+
+# Privacy: only log errors so client source IPs are not written to disk logs
+log.level = "error"
+log.disablePrintColor = true
