@@ -1,0 +1,239 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "WinBridge System Architecture",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "primary-tunnel",
+        "label": "Encrypted Relay Path",
+        "focus": ["clients", "cli", "relay", "agent", "workloads"],
+        "note": "Primary zero-public-port path over frp STCP with forced TLS into the loopback Windows agent."
+      },
+      {
+        "id": "lan-and-privacy",
+        "label": "LAN Failover & Privacy",
+        "focus": ["cli", "privacy", "lan", "agent", "locks"],
+        "note": "Mandatory PrivacyGuard redaction, automatic ~2ms RFC1918 LAN failover, and server-side TTL locks."
+      },
+      {
+        "id": "windows-workloads",
+        "label": "GPU, WSL2 & Emulators",
+        "focus": ["agent", "workloads", "gpu", "emu"],
+        "note": "Detached WSL2/PowerShell jobs, NVIDIA GPU telemetry, and Android AVD/MuMu ADB & APK workflows."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "clients",
+      "type": "frontend",
+      "label": "AI Agents & Shell",
+      "sublabel": "Antigravity · Claude · CLI",
+      "pos": [40, 280],
+      "size": [150, 64]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "winbridge CLI/MCP",
+      "sublabel": "Rust · 28 MCP tools",
+      "pos": [270, 280],
+      "size": [156, 64]
+    },
+    {
+      "id": "privacy",
+      "type": "security",
+      "label": "PrivacyGuard",
+      "sublabel": "IP & Secret Redaction",
+      "tag": "Mandatory Filter",
+      "pos": [270, 110],
+      "size": [156, 66]
+    },
+    {
+      "id": "relay",
+      "type": "cloud",
+      "label": "frps STCP Relay",
+      "sublabel": "Forced TLS · :24443",
+      "tag": "Zero Public Ports",
+      "pos": [520, 280],
+      "size": [156, 66]
+    },
+    {
+      "id": "lan",
+      "type": "security",
+      "label": "LAN Direct Path",
+      "sublabel": "RFC1918 · ~2ms",
+      "tag": "Auto Failover",
+      "pos": [520, 110],
+      "size": [156, 66]
+    },
+    {
+      "id": "agent",
+      "type": "backend",
+      "label": "winbridge-agent",
+      "sublabel": "127.0.0.1:17777",
+      "tag": "Bearer Auth",
+      "pos": [770, 280],
+      "size": [156, 66]
+    },
+    {
+      "id": "locks",
+      "type": "database",
+      "label": "TTL Resource Locks",
+      "sublabel": "emu · gpu:0 · path",
+      "pos": [770, 110],
+      "size": [156, 64]
+    },
+    {
+      "id": "workloads",
+      "type": "backend",
+      "label": "WSL2 & PowerShell",
+      "sublabel": "Jobs · FS · zstd",
+      "pos": [1030, 280],
+      "size": [156, 64]
+    },
+    {
+      "id": "gpu",
+      "type": "external",
+      "label": "NVIDIA GPU & Disk",
+      "sublabel": "Telemetry · Audit",
+      "pos": [1030, 110],
+      "size": [156, 64]
+    },
+    {
+      "id": "emu",
+      "type": "external",
+      "label": "Android AVD / MuMu",
+      "sublabel": "ADB · APK · scrcpy",
+      "pos": [1030, 440],
+      "size": [156, 64]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Mac / Linux Workstation",
+      "wraps": ["clients", "cli", "privacy"]
+    },
+    {
+      "kind": "region",
+      "label": "Windows Workstation",
+      "wraps": ["agent", "locks", "workloads", "gpu", "emu"]
+    },
+    {
+      "kind": "security-group",
+      "label": "Loopback / RFC1918 Sandbox",
+      "wraps": ["agent", "locks"]
+    }
+  ],
+  "connections": [
+    {
+      "id": "clients-to-cli",
+      "from": "clients",
+      "to": "cli",
+      "label": "MCP / CLI",
+      "variant": "emphasis"
+    },
+    {
+      "id": "cli-to-privacy",
+      "from": "cli",
+      "to": "privacy",
+      "label": "redact",
+      "variant": "security",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "cli-to-relay",
+      "from": "cli",
+      "to": "relay",
+      "label": "STCP TLS",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "relay-to-agent",
+      "from": "relay",
+      "to": "agent",
+      "label": "frpc",
+      "variant": "emphasis",
+      "labelDy": 24
+    },
+    {
+      "id": "cli-to-lan",
+      "from": "cli",
+      "to": "lan",
+      "label": "LAN",
+      "variant": "dashed"
+    },
+    {
+      "id": "lan-to-agent",
+      "from": "lan",
+      "to": "agent",
+      "label": "HTTP",
+      "variant": "dashed"
+    },
+    {
+      "id": "agent-to-locks",
+      "from": "agent",
+      "to": "locks",
+      "label": "lease",
+      "fromSide": "top",
+      "toSide": "bottom"
+    },
+    {
+      "id": "agent-to-workloads",
+      "from": "agent",
+      "to": "workloads",
+      "label": "exec / fs",
+      "labelDy": 24
+    },
+    {
+      "id": "agent-to-gpu",
+      "from": "agent",
+      "to": "gpu",
+      "label": "telemetry",
+      "variant": "dashed"
+    },
+    {
+      "id": "agent-to-emu",
+      "from": "agent",
+      "to": "emu",
+      "label": "WS tunnel",
+      "fromSide": "bottom",
+      "toSide": "left"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "rose",
+      "title": "Privacy & Sandbox",
+      "items": [
+        "PrivacyGuard redacts IPs, MACs, and secrets",
+        "Constant-time Bearer auth + root allowlist",
+        "Zero secrets or host IPs committed to git"
+      ]
+    },
+    {
+      "dot": "cyan",
+      "title": "Dual-Path Transport",
+      "items": [
+        "Auto-selects ~2ms RFC1918 LAN when local",
+        "Falls back to frp STCP + forced TLS remotely",
+        "Neither relay nor Windows exposes public ports"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Remote Capabilities",
+      "items": [
+        "Detached WSL2/PowerShell jobs & zstd transfers",
+        "AVD/MuMu fast APK install, ADB bridge & scrcpy",
+        "Server-side TTL locks prevent multi-agent clashes"
+      ]
+    }
+  ]
+}

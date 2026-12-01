@@ -1,10 +1,22 @@
-# WinBridge
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="WinBridge Logo" width="88" height="88" />
+  <h1>WinBridge</h1>
+  <p>
+    <strong>隐私优先的纯 Rust 远程 Windows GPU / WSL2 / Android 模拟器开发桥接工具（CLI + MCP）</strong>
+  </p>
+  <p>
+    <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-2021-orange.svg" alt="Rust" /></a>
+    <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-Stdio%20Server-blue.svg" alt="MCP" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+  </p>
+  <p>
+    <a href="README.md">English</a> | <strong>简体中文</strong>
+  </p>
+</div>
 
-[![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org/)
-[![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-blue.svg)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-[English](README.md) | **简体中文**
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="WinBridge 概念设计图" width="100%" />
+</p>
 
 **WinBridge** 是一个隐私优先、前后端解耦的纯 **Rust** 远程开发桥接工具（**CLI + MCP Server + 可扩展模块**），让你在 macOS（或 Linux）终端及 AI 编程助手（**Antigravity**、**Claude Code**、**Codex**、**Cursor** 等）中安全高效地操控远程 Windows GPU / WSL2 / Android 模拟器工作站。
 
@@ -35,36 +47,13 @@
 
 ## 系统架构
 
-```text
-┌──────────────────────────────────────────────────────────┐
-│ Mac / Linux 开发机                                       │
-│  AI Agents (Antigravity / Claude Code / Codex) / 终端    │
-│         │                                                │
-│         ▼  (CLI 或 MCP stdio)                            │
-│  winbridge  ──► PrivacyGuard (脱敏与策略拦截)            │
-│         │                                                │
-│         ├── 路径 A（同局域网 ~2ms）：RFC1918 私网直连    │
-│         └── 路径 B（跨公网）：frpc STCP Visitor          │
-└─────────────────────────────┬────────────────────────────┘
-                              │ TLS 加密（无公网服务端口）
-                              ▼
-                  ┌───────────────────────┐
-                  │ 自建 frps 中继        │
-                  │ (STCP + 强制 TLS)     │
-                  └───────────┬───────────┘
-                              │ 仅出站 TLS
-┌─────────────────────────────▼────────────────────────────┐
-│ Windows 开发工作站                                       │
-│  frpc STCP Server ──► 127.0.0.1:17777 (winbridge-agent)  │
-│    ├── 常量时间 Bearer 鉴权 + 目录沙箱                   │
-│    ├── 文件读写/搜索 (Win + WSL2) & zstd 二进制传输      │
-│    ├── 命令执行 (pwsh / cmd / wsl) & 后台常驻任务        │
-│    ├── NVIDIA GPU 遥测 & 并行只读磁盘审计                │
-│    ├── Android AVD / MuMu 生命周期 + 极速装包            │
-│    ├── 仅限 Loopback 的 WebSocket TCP 端口隧道           │
-│    └── 多 Agent TTL 资源租约锁                           │
-└──────────────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.png" />
+  <img src="docs/assets/architecture-light.png" alt="WinBridge 系统架构图" width="100%" />
+</picture>
+
+> **交互式架构图**：在浏览器中直接打开 [`docs/architecture.html`](docs/architecture.html) 即可体验缩放漫游、亮/暗主题切换、三大核心视角导览以及 PNG/SVG 导出（源码规格见 [`docs/archify/architecture.json`](docs/archify/architecture.json)）。
 
 ---
 
@@ -251,6 +240,10 @@ winbridge/
 │   ├── flclash-mac-override.yaml
 │   ├── frp/              # frps / frpc STCP TLS 配置模板
 │   └── scripts/          # install-mac.sh、install-win-services.ps1、upgrade-win.sh
+├── docs/
+│   ├── architecture.html # Archify 交互式架构图（支持缩放、导览与导出）
+│   ├── archify/          # 通过 showcase 校验的架构图 JSON 规格
+│   └── assets/           # logo.svg、banner.jpg、亮/暗双模式架构图 PNG
 ├── skill/
 │   └── win-dev/SKILL.md  # Agent Skill 使用规范
 ├── Cargo.toml

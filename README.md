@@ -1,10 +1,22 @@
-# WinBridge
+<div align="center">
+  <img src="docs/assets/logo.svg" alt="WinBridge Logo" width="88" height="88" />
+  <h1>WinBridge</h1>
+  <p>
+    <strong>Privacy-preserving Rust CLI &amp; MCP bridge for remote Windows GPU, WSL2 &amp; Android-emulator development</strong>
+  </p>
+  <p>
+    <a href="https://www.rust-lang.org/"><img src="https://img.shields.io/badge/Rust-2021-orange.svg" alt="Rust" /></a>
+    <a href="https://modelcontextprotocol.io/"><img src="https://img.shields.io/badge/MCP-Stdio%20Server-blue.svg" alt="MCP" /></a>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-green.svg" alt="License: MIT" /></a>
+  </p>
+  <p>
+    <strong>English</strong> | <a href="README_CN.md">简体中文</a>
+  </p>
+</div>
 
-[![Rust](https://img.shields.io/badge/Rust-2021-orange.svg)](https://www.rust-lang.org/)
-[![MCP](https://img.shields.io/badge/MCP-Stdio%20Server-blue.svg)](https://modelcontextprotocol.io/)
-[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
-
-**English** | [简体中文](README_CN.md)
+<p align="center">
+  <img src="docs/assets/banner.jpg" alt="WinBridge Concept Design" width="100%" />
+</p>
 
 **WinBridge** is a privacy-preserving, decoupled **Rust** CLI & MCP bridge that lets you operate a remote Windows GPU / WSL2 / Android-emulator workstation from macOS (or Linux) — built for both terminal workflows and AI coding agents (**Antigravity**, **Claude Code**, **Codex**, **Cursor**, etc.).
 
@@ -35,36 +47,13 @@
 
 ## Architecture
 
-```text
-┌──────────────────────────────────────────────────────────┐
-│ Mac / Linux Workstation                                  │
-│  AI Agents (Antigravity / Claude Code / Codex) / Shell   │
-│         │                                                │
-│         ▼  (CLI or MCP stdio)                            │
-│  winbridge  ──► PrivacyGuard (Redaction & Policy)        │
-│         │                                                │
-│         ├── Path A (Same LAN, ~2ms): Direct RFC1918      │
-│         └── Path B (Remote): frpc STCP Visitor           │
-└─────────────────────────────┬────────────────────────────┘
-                              │ TLS (Zero public service ports)
-                              ▼
-                  ┌───────────────────────┐
-                  │ Self-hosted frps      │
-                  │ (STCP + force TLS)    │
-                  └───────────┬───────────┘
-                              │ Outbound TLS
-┌─────────────────────────────▼────────────────────────────┐
-│ Windows Workstation                                      │
-│  frpc STCP Server ──► 127.0.0.1:17777 (winbridge-agent)  │
-│    ├── Auth (Constant-time Bearer) + Path Sandbox        │
-│    ├── FS (Win + WSL2) & zstd Binary Push/Pull           │
-│    ├── Exec (pwsh / cmd / wsl) & Detached Jobs           │
-│    ├── NVIDIA GPU Telemetry & Read-Only Disk Audit       │
-│    ├── Android AVD / MuMu Lifecycle + Fast APK Install   │
-│    ├── Loopback-Only WebSocket TCP Tunneling             │
-│    └── Multi-Agent TTL Resource Locks                    │
-└──────────────────────────────────────────────────────────┘
-```
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="docs/assets/architecture-dark.png" />
+  <source media="(prefers-color-scheme: light)" srcset="docs/assets/architecture-light.png" />
+  <img src="docs/assets/architecture-light.png" alt="WinBridge System Architecture" width="100%" />
+</picture>
+
+> **Interactive Diagram**: Open [`docs/architecture.html`](docs/architecture.html) locally in any browser for pan/zoom, Light/Dark switching, guided architectural views, and PNG/SVG export (source spec: [`docs/archify/architecture.json`](docs/archify/architecture.json)).
 
 ---
 
@@ -251,6 +240,10 @@ winbridge/
 │   ├── flclash-mac-override.yaml
 │   ├── frp/              # frps / frpc STCP TLS templates
 │   └── scripts/          # install-mac.sh, install-win-services.ps1, upgrade-win.sh
+├── docs/
+│   ├── architecture.html # Interactive Archify architecture viewer
+│   ├── archify/          # Validated Archify JSON specification
+│   └── assets/           # logo.svg, banner.jpg, light/dark architecture PNGs
 ├── skill/
 │   └── win-dev/SKILL.md  # Agent skill instructions
 ├── Cargo.toml
